@@ -1,0 +1,23 @@
+# Builds from this checkout: cd packaging && makepkg -si
+pkgname=skyhook
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Talk or type, and Claude Code operates your niri desktop"
+arch=(x86_64)
+license=(custom)
+depends=(python niri quickshell pipewire gtk3 xdg-utils)
+makedepends=(uv)
+options=(!strip !debug)
+
+package() {
+    cd "$startdir/.."
+    export UV_LINK_MODE=copy
+    uv venv --quiet --python /usr/bin/python --relocatable "$pkgdir/opt/skyhook"
+    uv pip install --quiet --python "$pkgdir/opt/skyhook/bin/python" .
+    install -d "$pkgdir/usr/bin"
+    ln -s /opt/skyhook/bin/skyhook "$pkgdir/usr/bin/skyhook"
+    sed 's|@BIN@|/usr/bin/skyhook|g' packaging/skyhook.service |
+        install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/skyhook.service"
+    sed 's|@BIN@|/usr/bin/skyhook|g' packaging/skyhook.kdl |
+        install -Dm644 /dev/stdin "$pkgdir/usr/share/doc/skyhook/skyhook.kdl"
+}

@@ -1,0 +1,12 @@
+// Skyhook: talk, type and stop. Written by install.sh; remove with uninstall.sh.
+binds {
+    Mod+Space     repeat=false hotkey-overlay-title="Skyhook: talk (again to finish)" { spawn "@BIN@" "talk"; }
+    Mod+A         repeat=false hotkey-overlay-title="Skyhook: type a request" { spawn "@BIN@" "box"; }
+    Mod+BackSpace repeat=false allow-inhibiting=false hotkey-overlay-title="Skyhook: stop now" { spawn "@BIN@" "stop"; }
+}
+
+// Password managers are black in anything Skyhook (or another app) captures.
+window-rule {
+    match app-id=r#"(?i)keepass|bitwarden|1password|proton.?pass|dashlane|lastpass|enpass|seahorse|kwallet|polkit|pinentry|gcr-prompter"#
+    block-out-from "screen-capture"
+}
